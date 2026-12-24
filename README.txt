@@ -28,8 +28,9 @@ quiz answers can't be sent without the server.
 Before publishing:
 1. Write quiz questions 2-5: edit the QUIZ list near the bottom of index.html.
 2. Background music is assets/katrinsong.mp3 (make sure you have the rights to
-   use it). It starts on load where the browser allows autoplay, otherwise on the
-   guest's first tap; the music button mutes and unmutes it.
+   use it). The page opens on a wine curtain; tapping it parts the curtain,
+   starts the music and reveals the invitation.
+   The music button mutes and unmutes it.
 3. Add more gallery photographs if desired.
 4. Optional tall (9:19) hero photo for phones: save it as
    assets/couple-cover-tall.jpeg and add this line after the .hero rules in index.html:

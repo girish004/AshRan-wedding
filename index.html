@@ -41,23 +41,57 @@ main{max-width:850px;margin:auto;padding:0 22px}.section{padding:82px 0;text-ali
 footer{text-align:center;padding:38px 20px 55px;color:#876a75;font-size:11px;letter-spacing:.12em}
 .music{position:fixed;right:17px;bottom:17px;z-index:5;background:var(--wine);color:white;border:1px solid var(--gold);border-radius:50%;width:48px;height:48px;cursor:pointer;box-shadow:0 5px 20px #40132444}
 .hidden{display:none!important}
+body.sealed{overflow:hidden}
+/* Curtain shown on load, until the guest taps it. */
+.cover{position:fixed;inset:0;transition:opacity .7s,visibility .7s}.cover.gone{opacity:0;visibility:hidden}
+.curtain{z-index:60;width:100%;height:100%;padding:0;border:0;overflow:hidden;cursor:pointer;background:none;color:#fff;-webkit-tap-highlight-color:transparent}
+.curtain:focus-visible{outline:2px solid var(--rose);outline-offset:-8px}
+.curtain span{display:block}.curtain>span{position:absolute}
+/* Two wine drapes: vertical folds in shades of wine, rounded at the hem. They
+   gather towards the sides when opened. */
+.drape{top:0;bottom:0;width:54%;animation:sway 4s ease-in-out infinite alternate;
+ background:linear-gradient(#0000 55%,#1f04114d),repeating-linear-gradient(90deg,#3d0820,var(--wine) 14px,var(--berry) 24px,var(--wine) 34px,#3d0820 46px);
+ -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,radial-gradient(ellipse 50% 100% at 50% 0,#000 98%,#0000) bottom left/46px 12px repeat-x;
+ mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,radial-gradient(ellipse 50% 100% at 50% 0,#000 98%,#0000) bottom left/46px 12px repeat-x}
+.drape.left{left:0;transform-origin:left top}.drape.right{right:0;transform-origin:right top;animation-delay:-2s}
+@keyframes sway{from{transform:skewX(-.6deg)}to{transform:skewX(.6deg)}}
+@keyframes gather{to{transform:scaleX(.14)}}
+/* Valance: a wine band with swags across the top. */
+.valance{top:0;left:0;right:0;height:66px;z-index:2;transition:transform .7s ease-in;
+ background:radial-gradient(ellipse 50% 100% at 50% 0,#0000 62%,#1f041166 97%,#0000) 50% 0/98px 100% repeat-x,linear-gradient(#3d0820,var(--wine) 45%,var(--berry) 85%,var(--wine));
+ -webkit-mask:linear-gradient(#000 0 0) top/100% 38px no-repeat,radial-gradient(ellipse 50% 100% at 50% 0,#000 98%,#0000) 50% 0/98px 100% repeat-x;
+ mask:linear-gradient(#000 0 0) top/100% 38px no-repeat,radial-gradient(ellipse 50% 100% at 50% 0,#000 98%,#0000) 50% 0/98px 100% repeat-x}
+.curtain-badge{left:50%;top:50%;z-index:3;transform:translate(-50%,-50%);width:min(78vw,300px);padding:30px 18px 24px;text-align:center;background:var(--blush);color:var(--wine);border:1px solid var(--rose);border-radius:999px 999px 14px 14px;box-shadow:0 0 0 6px #fff5f726,0 18px 50px #1a030f99;transition:opacity .4s,transform .4s}
+.curtain-badge .eyebrow{color:var(--berry);font-size:10px}
+.curtain-names{margin:12px 0 16px;font:500 clamp(2rem,9vw,2.6rem)/1.05 "Cormorant Garamond",serif}.curtain-names i{color:var(--berry)}
+.curtain-hint{color:var(--berry);font-size:11px;letter-spacing:.22em;text-transform:uppercase;animation:hint 1.8s ease-in-out infinite}
+.curtain.open .drape{animation:gather 1.2s cubic-bezier(.6,0,.3,1) forwards}
+.curtain.open .valance{transform:translateY(-100%)}.curtain.open .curtain-badge{opacity:0;transform:translate(-50%,-50%) scale(.9)}
+@keyframes hint{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.cover,.cover *{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}}
 @media(max-width:600px){.family-grid,.event-grid{grid-template-columns:1fr}.section{padding:62px 0}.section.rsvp{padding:52px 24px}.countdown{gap:6px}.count{min-width:62px}}
 </style>
 </head>
-<body>
+<body class="sealed">
+<noscript><style>.cover{display:none}body.sealed{overflow:auto}</style></noscript>
+<button class="cover curtain" id="curtain" aria-label="Step inside">
+ <span class="drape left"></span><span class="drape right"></span>
+ <span class="valance"></span>
+ <span class="curtain-badge"><span class="eyebrow">Welcome</span><span class="curtain-names">Ashwatha <i>&</i><br>Ranjith</span><span class="curtain-hint">Tap to step inside</span></span>
+</button>
 <section class="hero" id="home">
  <div class="hero-content">
   <div class="eyebrow">With the blessings of our families</div>
   <h1>Ashwatha <span class="amp">&</span><br>Ranjith</h1>
   <p>Two hearts · One beautiful forever</p>
   <p class="hero-date">RECEPTION · 20 JANUARY 2027</p>
-  <button class="btn light" onclick="document.getElementById('invite').scrollIntoView({behavior:'smooth'})">Open invitation ↓</button>
+  <button class="btn light" id="openInvite">Tap or Scroll down ↓</button>
  </div>
 </section>
 <main>
 <section class="section" id="invite">
- <div class="kicker">Together with our families</div><h2 class="serif">We invite you to celebrate</h2>
- <p class="lead">With hearts full of joy, we invite you to join us as we begin a new chapter together. Your presence and blessings will make our celebration even more special.</p>
+ <div class="kicker">Together with our families</div><h2 class="serif">We invite you</h2>
+ <p class="lead">To join us as we begin a new chapter together. Your presence and blessings will make our celebration even more special.</p>
  <div class="divider"></div><div class="names">Ashwatha <br> <span class="amp">&<br></span> Ranjith</div>
 </section>
 <section class="section photo-section">
@@ -117,19 +151,25 @@ qStart.addEventListener('submit',e=>{e.preventDefault();qName=qNameIn.value.trim
 function showQ(){document.getElementById('quizStep').textContent='Question '+(qi+1)+' of '+QUIZ.length;document.getElementById('quizQ').textContent=QUIZ[qi]}
 function quiz(who){if(qBusy)return;qBusy=true;qPicks.push({question:QUIZ[qi],answer:who});document.getElementById('answer').textContent=who+'? Are you sure? 👀';
  setTimeout(()=>{qBox.classList.add('fade');setTimeout(()=>{qi++;if(qi<QUIZ.length){showQ();document.getElementById('answer').textContent=''}else{qBox.classList.add('hidden');document.getElementById('answer').textContent='That’s all three, '+qName+'!  You might not know the right answers. But the bride and groom knows what you answered. You will know if you are wrong soon👀❤️';postJSON('/api/quiz',{guest_token:guestToken(),name:qName,answers:qPicks}).catch(e=>console.warn('quiz answers not saved:',e))}qBox.classList.remove('fade');qBusy=false},350)},1400)}
-// Music plays on its own; the button mutes it. Browsers block sound until the
-// guest interacts, so if autoplay is refused, start on their first tap or key.
-const audio=document.getElementById('bgMusic'),mb=document.getElementById('musicBtn'),unlockOn=['pointerdown','touchend','keydown'];
-let muted=false;
+// Music starts when the curtain is parted (the tap is the gesture browsers
+// require before playing sound); the music button mutes and unmutes it.
+const audio=document.getElementById('bgMusic'),mb=document.getElementById('musicBtn');
+let muted=false,opened=false;
 function syncMusic(){const on=!audio.paused,l=on?'Mute music':'Play music';mb.textContent=on?'Ⅱ':'♫';mb.setAttribute('aria-label',l);mb.title=l}
-function startMusic(e){if(muted||!audio.paused||(e&&mb.contains(e.target)))return;
- audio.play().then(()=>unlockOn.forEach(t=>removeEventListener(t,startMusic,true))).catch(()=>{})}
+function startMusic(){if(!opened||muted||!audio.paused)return;audio.play().catch(e=>console.warn('music not played:',e))}
 audio.addEventListener('play',syncMusic);audio.addEventListener('pause',syncMusic);
-mb.addEventListener('click',()=>{if(audio.paused){muted=false;audio.play().catch(e=>console.warn('music not played:',e))}else{muted=true;audio.pause()}});
-unlockOn.forEach(t=>addEventListener(t,startMusic,true));
+mb.addEventListener('click',()=>{if(audio.paused){muted=false;startMusic()}else{muted=true;audio.pause()}});
+document.getElementById('openInvite').addEventListener('click',()=>{startMusic();document.getElementById('invite').scrollIntoView({behavior:'smooth'})});
 // Pause while the guest is in another app or tab; resume on return unless muted.
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.pause();else startMusic()});
-startMusic();
+// Curtain cover: the page behind stays inert until the guest taps it. The drapes
+// gather to the sides, then the curtain fades away.
+const curtain=document.getElementById('curtain'),behind=[...document.body.children].filter(e=>e!==curtain&&e.tagName!=='SCRIPT');
+behind.forEach(e=>e.inert=true);
+curtain.addEventListener('click',()=>{if(opened)return;opened=true;startMusic();curtain.classList.add('open');
+ const t=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1100;
+ setTimeout(()=>{curtain.classList.add('gone');document.body.classList.remove('sealed');behind.forEach(e=>e.inert=false)},t);
+ setTimeout(()=>curtain.remove(),t+800)});
 // RSVP form, posted to the Go server (server/).
 const rf=document.getElementById('rsvpForm'),rMsg=document.getElementById('rsvpMsg');
 function openRsvp(){document.getElementById('rsvpOpen').classList.add('hidden');rf.classList.remove('hidden');rf.querySelector('input').focus()}
