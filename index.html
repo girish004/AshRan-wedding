@@ -4,6 +4,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ashwatha & Ranjith | Reception Invitation</title>
 <meta name="description" content="Join Ashwatha and Ranjith for their wedding reception on 20 January 2027 in Chennai.">
+<!-- Link preview (WhatsApp etc.): og:image must be an absolute URL. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ashwatha & Ranjith · Reception Invitation">
+<meta property="og:description" content="Join us on 20 January 2027, 7 PM onwards · SPP Gardens, Chennai">
+<meta property="og:image" content="https://raw.githubusercontent.com/girish004/AshRan-wedding/master/assets/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ashwatha and Ranjith smiling together">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -68,7 +78,7 @@ footer{text-align:center;padding:38px 20px 55px;color:#876a75;font-size:11px;let
   <button class="btn" type="submit">Start the quiz</button>
  </form>
  <div id="quiz" class="hidden"><div class="quiz-step" id="quizStep"></div>
- <p class="lead">Who do you think is more likely to… <span id="quizQ"></span></p>
+ <p class="lead">Who do you think <span id="quizQ"></span></p>
  <div class="quiz-options" id="quizOptions"><button onclick="quiz('Ashwatha')">Ashwatha</button><button onclick="quiz('Ranjith')">Ranjith</button><button onclick="quiz('Both')">Both of them</button></div></div>
  <div class="answer" id="answer"></div>
  <p class="lead" style="margin-top:25px">Leave us a little love and a wedding wish when you RSVP!</p>
@@ -94,21 +104,32 @@ footer{text-align:center;padding:38px 20px 55px;color:#876a75;font-size:11px;let
 </main>
 <footer>MADE WITH LOVE · RECEPTION · ASHWATHA & RANJITH · 20.01.2027</footer>
 <button class="music" id="musicBtn" aria-label="Play music" title="Play music">♫</button>
-<audio id="bgMusic" loop preload="none"><source src="assets/romantic-tamil-instrumental.mp3" type="audio/mpeg"></audio>
+<audio id="bgMusic" loop preload="none"><source src="assets/katrinsong.mp3" type="audio/mpeg"></audio>
 <script>
 const target = new Date('2027-01-20T19:00:00+05:30').getTime();
 function tick(){let d=Math.max(0,target-Date.now());let vals=[Math.floor(d/86400000),Math.floor(d%86400000/3600000),Math.floor(d%3600000/60000),Math.floor(d%60000/1000)];document.querySelectorAll('.count strong').forEach((e,i)=>e.textContent=String(vals[i]).padStart(2,'0'))}
 tick();setInterval(tick,1000);
-// Quiz: each entry completes "Who do you think is more likely to…"
-const QUIZ=['plan the next trip?','QUESTION 2 – replace me','QUESTION 3 – replace me','QUESTION 4 – replace me','QUESTION 5 – replace me'];
+// Quiz: each entry completes "Who do you think"
+const QUIZ=['fell in love first?','gets hangry faster?','is funnier?'];
 let qi=0,qBusy=false,qName='';const qBox=document.getElementById('quiz'),qPicks=[],qStart=document.getElementById('quizStart'),qNameIn=document.getElementById('quizName');
 qStart.addEventListener('submit',e=>{e.preventDefault();qName=qNameIn.value.trim();if(!qName){document.getElementById('quizMsg').textContent='Please enter your name to start.';return}
  rememberName(qName);const rn=document.querySelector('#rsvpForm [name=name]');if(!rn.value)rn.value=qName;qStart.classList.add('hidden');showQ();qBox.classList.remove('hidden')});
 function showQ(){document.getElementById('quizStep').textContent='Question '+(qi+1)+' of '+QUIZ.length;document.getElementById('quizQ').textContent=QUIZ[qi]}
-function quiz(who){if(qBusy)return;qBusy=true;qPicks.push({question:QUIZ[qi],answer:who});document.getElementById('answer').textContent=who+'? We’ll let you find out on the dance floor! ❤️';
- setTimeout(()=>{qBox.classList.add('fade');setTimeout(()=>{qi++;if(qi<QUIZ.length){showQ();document.getElementById('answer').textContent=''}else{qBox.classList.add('hidden');document.getElementById('answer').textContent='That’s all five, '+qName+'! Come find us at the reception for the answers ❤️';postJSON('/api/quiz',{guest_token:guestToken(),name:qName,answers:qPicks}).catch(e=>console.warn('quiz answers not saved:',e))}qBox.classList.remove('fade');qBusy=false},350)},1400)}
-const audio=document.getElementById('bgMusic'),mb=document.getElementById('musicBtn');
-mb.addEventListener('click',async()=>{if(audio.paused){try{await audio.play();mb.textContent='Ⅱ'}catch(e){alert('Please add your chosen instrumental MP3 to the assets folder first.')}}else{audio.pause();mb.textContent='♫'}});
+function quiz(who){if(qBusy)return;qBusy=true;qPicks.push({question:QUIZ[qi],answer:who});document.getElementById('answer').textContent=who+'? Are you sure? 👀';
+ setTimeout(()=>{qBox.classList.add('fade');setTimeout(()=>{qi++;if(qi<QUIZ.length){showQ();document.getElementById('answer').textContent=''}else{qBox.classList.add('hidden');document.getElementById('answer').textContent='That’s all three, '+qName+'!  You might not know the right answers. But the bride and groom knows what you answered. You will know if you are wrong soon👀❤️';postJSON('/api/quiz',{guest_token:guestToken(),name:qName,answers:qPicks}).catch(e=>console.warn('quiz answers not saved:',e))}qBox.classList.remove('fade');qBusy=false},350)},1400)}
+// Music plays on its own; the button mutes it. Browsers block sound until the
+// guest interacts, so if autoplay is refused, start on their first tap or key.
+const audio=document.getElementById('bgMusic'),mb=document.getElementById('musicBtn'),unlockOn=['pointerdown','touchend','keydown'];
+let muted=false;
+function syncMusic(){const on=!audio.paused,l=on?'Mute music':'Play music';mb.textContent=on?'Ⅱ':'♫';mb.setAttribute('aria-label',l);mb.title=l}
+function startMusic(e){if(muted||!audio.paused||(e&&mb.contains(e.target)))return;
+ audio.play().then(()=>unlockOn.forEach(t=>removeEventListener(t,startMusic,true))).catch(()=>{})}
+audio.addEventListener('play',syncMusic);audio.addEventListener('pause',syncMusic);
+mb.addEventListener('click',()=>{if(audio.paused){muted=false;audio.play().catch(e=>console.warn('music not played:',e))}else{muted=true;audio.pause()}});
+unlockOn.forEach(t=>addEventListener(t,startMusic,true));
+// Pause while the guest is in another app or tab; resume on return unless muted.
+document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.pause();else startMusic()});
+startMusic();
 // RSVP form, posted to the Go server (server/).
 const rf=document.getElementById('rsvpForm'),rMsg=document.getElementById('rsvpMsg');
 function openRsvp(){document.getElementById('rsvpOpen').classList.add('hidden');rf.classList.remove('hidden');rf.querySelector('input').focus()}
