@@ -17,7 +17,7 @@ import (
 )
 
 func main() {
-	addr := flag.String("addr", ":8080", "listen address")
+	addr := flag.String("addr", defaultAddr(), "listen address")
 	site := flag.String("site", "..", "directory containing index.html and assets/")
 	dbPath := flag.String("db", "data/invitation.db", "SQLite database file")
 	flag.Parse()
@@ -65,6 +65,15 @@ func main() {
 	if err := srv.Shutdown(shutdownCtx); err != nil {
 		log.Printf("shutdown: %v", err)
 	}
+}
+
+// defaultAddr listens on all interfaces, on $PORT when the host sets it
+// (Render does) and on 8080 otherwise.
+func defaultAddr() string {
+	if port := os.Getenv("PORT"); port != "" {
+		return ":" + port
+	}
+	return ":8080"
 }
 
 // newMux wires the routes. Only index.html and assets/ are served from site,
