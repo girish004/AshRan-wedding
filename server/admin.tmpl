@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RSVPs · Ashwatha &amp; Ranjith</title>
+<style>
+:root{--wine:#5b102f;--blush:#fff5f7;--ink:#40212e;--line:#ecd3dc}
+*{box-sizing:border-box}body{margin:0;background:var(--blush);color:var(--ink);font:14px/1.5 system-ui,sans-serif;padding:24px 16px 48px}
+main{max-width:1000px;margin:auto}h1{color:var(--wine);margin:0 0 4px}h2{color:var(--wine);margin:36px 0 10px;font-size:18px}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 16px;min-width:130px}.stat b{display:block;font-size:24px;color:var(--wine)}
+.scroll{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#fbeef2;font-weight:600;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.wish{white-space:pre-wrap;min-width:220px}td.num{text-align:right}.no{color:#9b7480}.empty{padding:16px;color:#9b7480}
+a.btn{display:inline-block;background:var(--wine);color:#fff;text-decoration:none;padding:8px 16px;border-radius:99px;font-size:13px}
+</style>
+</head>
+<body><main>
+<h1>RSVPs</h1>
+<a class="btn" href="/admin/rsvps.csv">Download CSV</a>
+
+<div class="stats">
+ <div class="stat"><b>{{len .RSVPs}}</b>Responses</div>
+ <div class="stat"><b>{{.Attending}}</b>Attending</div>
+ <div class="stat"><b>{{.Guests}}</b>Total guests</div>
+ <div class="stat"><b>{{.Declined}}</b>Can't make it</div>
+</div>
+
+<h2>Responses</h2>
+<div class="scroll">{{if .RSVPs}}
+<table>
+ <tr><th>Name</th><th>Mobile</th><th>Attending</th><th>Guests</th><th>Wish</th><th>Updated (IST)</th></tr>
+ {{range .RSVPs}}<tr{{if not .Attending}} class="no"{{end}}>
+  <td>{{.Name}}</td><td>{{.Mobile}}</td><td>{{if .Attending}}Yes{{else}}No{{end}}</td>
+  <td class="num">{{.Guests}}</td><td class="wish">{{.Wish}}</td><td>{{when .UpdatedAt}}</td>
+ </tr>{{end}}
+</table>{{else}}<div class="empty">No RSVPs yet.</div>{{end}}</div>
+
+<h2>Quiz: who's more likely to…</h2>
+<div class="scroll">{{if .Tallies}}
+<table>
+ <tr><th>Question</th><th>Ashwatha</th><th>Ranjith</th><th>Both</th></tr>
+ {{range .Tallies}}<tr><td>{{.Question}}</td><td class="num">{{.Ashwatha}}</td><td class="num">{{.Ranjith}}</td><td class="num">{{.Both}}</td></tr>{{end}}
+</table>{{else}}<div class="empty">Nobody has finished the quiz yet.</div>{{end}}</div>
+
+{{if .Picks}}<h2>Who picked what</h2>
+<a class="btn" href="/admin/quiz.csv">Download quiz CSV</a>
+<div class="scroll" style="margin-top:12px"><table>
+ <tr><th>Guest</th><th>RSVP'd as</th><th>Picks</th><th>Finished (IST)</th></tr>
+ {{range .Picks}}<tr><td>{{.Name}}</td><td>{{if .RSVPName}}{{.RSVPName}}{{else}}<span class="no">—</span>{{end}}</td>
+  <td>{{range $i, $a := .Answers}}{{if $i}}<br>{{end}}{{$a.Question}} → <b>{{$a.Answer}}</b>{{end}}</td><td>{{when .Finished}}</td></tr>{{end}}
+</table></div>{{end}}
+</main></body></html>
