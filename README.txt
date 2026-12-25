@@ -20,23 +20,27 @@ See the replies:
   picked what. Downloads: /admin/rsvps.csv and /admin/quiz.csv (one row per
   guest, one column per question).
 
-Server options: -addr :8080   -site ..   -db data/invitation.db (SQLite only)
+The page lives in server/site/ (index.html and assets/) and is built into the
+binary, so edit it there and rebuild or push; the binary needs no other files.
+
+Server options: -addr :8080   -db data/invitation.db (SQLite only)
+  -site DIR serves index.html and assets/ from DIR instead of the built-in copy
 Tests: cd server && go test ./...
   Against Postgres too: TEST_DATABASE_URL=<url of an empty test database> go test ./...
   (the tests empty its rsvps and quiz_answers tables)
 
-Opening index.html directly (double-click) still shows the page, but RSVPs and
+Opening server/site/index.html directly (double-click) still shows the page, but RSVPs and
 quiz answers can't be sent without the server.
 
 Before publishing:
-1. Write quiz questions 2-5: edit the QUIZ list near the bottom of index.html.
-2. Background music is assets/katrinsong.mp3 (make sure you have the rights to
+1. Write quiz questions 2-5: edit the QUIZ list near the bottom of server/site/index.html.
+2. Background music is server/site/assets/katrinsong.mp3 (make sure you have the rights to
    use it). The page opens on a wine curtain; tapping it parts the curtain,
    starts the music and reveals the invitation.
    The music button mutes and unmutes it.
 3. Add more gallery photographs if desired.
 4. Optional tall (9:19) hero photo for phones: save it as
-   assets/couple-cover-tall.jpeg and add this line after the .hero rules in index.html:
+   server/site/assets/couple-cover-tall.jpeg and add this line after the .hero rules in index.html:
    @media (max-aspect-ratio:3/4){.hero{--hero-photo:url("assets/couple-cover-tall.jpeg")}}
 
 Hosting on Google Cloud Run:

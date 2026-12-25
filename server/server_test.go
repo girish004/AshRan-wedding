@@ -35,7 +35,7 @@ func newTestServer(t *testing.T) (http.Handler, *store) {
 	}
 
 	st := openTestStore(t, filepath.Join(dir, "test.db"))
-	return newMux(st, site, testPassword), st
+	return newMux(st, os.DirFS(site), testPassword), st
 }
 
 // openTestStore opens the Postgres at TEST_DATABASE_URL, emptied first, when
@@ -301,6 +301,23 @@ func TestStaticServing(t *testing.T) {
 	for _, tt := range tests {
 		if code, _, _ := get(t, srv, tt.path, ""); code != tt.want {
 			t.Errorf("GET %s = %d, want %d", tt.path, code, tt.want)
+		}
+	}
+}
+
+// The binary carries the real page, so it serves without any files on disk.
+func TestEmbeddedSite(t *testing.T) {
+	pages, err := siteFS("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := newMux(openTestStore(t, filepath.Join(t.TempDir(), "test.db")), pages, testPassword)
+	if code, body, _ := get(t, srv, "/", ""); code != 200 || !strings.Contains(body, "Ashwatha") {
+		t.Errorf("GET / = %d, want 200 with the invitation", code)
+	}
+	for _, path := range []string{"/assets/couple-cover.jpeg", "/assets/AshRan%20Hands.jpeg", "/assets/katrinsong.mp3", "/assets/og-image.jpg"} {
+		if code, _, _ := get(t, srv, path, ""); code != 200 {
+			t.Errorf("GET %s = %d, want 200", path, code)
 		}
 	}
 }

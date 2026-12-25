@@ -4,9 +4,11 @@ package main
 
 import (
 	"context"
+	"embed"
 	"errors"
 	"flag"
 	"fmt"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -19,7 +21,7 @@ import (
 
 func main() {
 	addr := flag.String("addr", defaultAddr(), "listen address")
-	site := flag.String("site", "..", "directory containing index.html and assets/")
+	site := flag.String("site", "", "serve index.html and assets/ from this directory instead of the copy built into the binary")
 	dbPath := flag.String("db", "data/invitation.db", "SQLite database file, used when DATABASE_URL is not set")
 	flag.Parse()
 
@@ -38,9 +40,14 @@ func main() {
 		}
 	}()
 
+	pages, err := siteFS(*site)
+	if err != nil {
+		log.Fatalf("site: %v", err)
+	}
+
 	srv := &http.Server{
 		Addr:              *addr,
-		Handler:           newMux(st, *site, password),
+		Handler:           newMux(st, pages, password),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
@@ -88,16 +95,29 @@ func defaultAddr() string {
 	return ":8080"
 }
 
+// embedded holds the page, so the binary runs from any working directory
+// (Cloud Run builds only server/).
+//
+//go:embed site
+var embedded embed.FS
+
+// siteFS returns dir when set, else the embedded copy of site/.
+func siteFS(dir string) (fs.FS, error) {
+	if dir != "" {
+		return os.DirFS(dir), nil
+	}
+	return fs.Sub(embedded, "site")
+}
+
 // newMux wires the routes. Only index.html and assets/ are served from site,
 // so the server source and the database are never reachable over HTTP.
-func newMux(st *store, site, adminPassword string) http.Handler {
+func newMux(st *store, site fs.FS, adminPassword string) http.Handler {
 	mux := http.NewServeMux()
 
-	index := filepath.Join(site, "index.html")
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, index)
+		http.ServeFileFS(w, r, site, "index.html")
 	})
-	assets := http.FileServer(http.Dir(site))
+	assets := http.FileServerFS(site)
 	mux.HandleFunc("GET /assets/", func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, "/") {
 			http.NotFound(w, r) // no directory listings
