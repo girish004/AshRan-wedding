@@ -189,4 +189,23 @@ let gToken;function guestToken(){if(gToken)return gToken;try{gToken=localStorage
 function rememberName(n){try{localStorage.setItem('guestName',n)}catch(e){}}
 try{const n=localStorage.getItem('guestName');if(n){qNameIn.value=n;document.querySelector('#rsvpForm [name=name]').value=n}}catch(e){}
 </script>
-</body></html>
+</body>
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyDkVnKJL310uIc0L5eFWT_Zv62Y8iOS944",
+    authDomain: "ashwathranjith-89ae1.firebaseapp.com",
+    projectId: "ashwathranjith-89ae1",
+    storageBucket: "ashwathranjith-89ae1.firebasestorage.app",
+    messagingSenderId: "294522528337",
+    appId: "1:294522528337:web:8f21b97ee69c963638ce70"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+</script></html>

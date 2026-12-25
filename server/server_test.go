@@ -34,13 +34,32 @@ func newTestServer(t *testing.T) (http.Handler, *store) {
 		}
 	}
 
-	st, err := openStore(filepath.Join(dir, "test.db"))
+	st := openTestStore(t, filepath.Join(dir, "test.db"))
+	return newMux(st, site, testPassword), st
+}
+
+// openTestStore opens the Postgres at TEST_DATABASE_URL, emptied first, when
+// it is set, and a SQLite file at sqlitePath otherwise.
+func openTestStore(t *testing.T, sqlitePath string) *store {
+	t.Helper()
+	url := os.Getenv("TEST_DATABASE_URL")
+	var st *store
+	var err error
+	if url != "" {
+		st, err = openPostgres(url)
+	} else {
+		st, err = openSQLite(sqlitePath)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = st.Close() })
-
-	return newMux(st, site, testPassword), st
+	if url != "" {
+		if _, err := st.db.Exec(`TRUNCATE rsvps, quiz_answers`); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return st
 }
 
 func post(t *testing.T, h http.Handler, path, body string) (int, map[string]any) {
@@ -175,13 +194,13 @@ func TestMigratesOldDatabase(t *testing.T) {
 	}
 
 	for range 2 { // the second open must find the column already there
-		st, err := openStore(path)
+		st, err := openSQLite(path)
 		if err != nil {
 			t.Fatal(err)
 		}
 		_ = st.Close()
 	}
-	st, err := openStore(path)
+	st, err := openSQLite(path)
 	if err != nil {
 		t.Fatal(err)
 	}

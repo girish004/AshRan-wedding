@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -19,7 +20,7 @@ import (
 func main() {
 	addr := flag.String("addr", defaultAddr(), "listen address")
 	site := flag.String("site", "..", "directory containing index.html and assets/")
-	dbPath := flag.String("db", "data/invitation.db", "SQLite database file")
+	dbPath := flag.String("db", "data/invitation.db", "SQLite database file, used when DATABASE_URL is not set")
 	flag.Parse()
 
 	password := os.Getenv("ADMIN_PASSWORD")
@@ -27,10 +28,7 @@ func main() {
 		log.Fatal("ADMIN_PASSWORD must be set")
 	}
 
-	if err := os.MkdirAll(filepath.Dir(*dbPath), 0o700); err != nil {
-		log.Fatalf("create db dir: %v", err)
-	}
-	st, err := openStore(*dbPath)
+	st, err := openDB(os.Getenv("DATABASE_URL"), *dbPath)
 	if err != nil {
 		log.Fatalf("open db: %v", err)
 	}
@@ -65,6 +63,20 @@ func main() {
 	if err := srv.Shutdown(shutdownCtx); err != nil {
 		log.Printf("shutdown: %v", err)
 	}
+}
+
+// openDB uses Postgres when DATABASE_URL is set, so the data outlives the
+// container (Cloud Run), and the SQLite file at sqlitePath otherwise.
+func openDB(databaseURL, sqlitePath string) (*store, error) {
+	if databaseURL != "" {
+		log.Print("using Postgres from DATABASE_URL")
+		return openPostgres(databaseURL)
+	}
+	if err := os.MkdirAll(filepath.Dir(sqlitePath), 0o700); err != nil {
+		return nil, fmt.Errorf("create db dir: %w", err)
+	}
+	log.Printf("using SQLite at %s", sqlitePath)
+	return openSQLite(sqlitePath)
 }
 
 // defaultAddr listens on all interfaces, on $PORT when the host sets it
