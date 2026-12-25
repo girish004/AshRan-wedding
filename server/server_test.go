@@ -316,8 +316,8 @@ func TestEmbeddedSite(t *testing.T) {
 		t.Errorf("GET / = %d, want 200 with the invitation", code)
 	}
 	for _, path := range []string{"/assets/couple-cover.jpeg", "/assets/AshRan%20Hands.jpeg", "/assets/katrinsong.mp3", "/assets/og-image.jpg"} {
-		if code, _, _ := get(t, srv, path, ""); code != 200 {
-			t.Errorf("GET %s = %d, want 200", path, code)
+		if code, _, hdr := get(t, srv, path, ""); code != 200 || !strings.Contains(hdr.Get("Cache-Control"), "max-age") {
+			t.Errorf("GET %s = %d Cache-Control %q, want 200 and cacheable", path, code, hdr.Get("Cache-Control"))
 		}
 	}
 }

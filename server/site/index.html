@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- Keep the blush/wine palette: stop phones in dark mode from auto-darkening the page. -->
-<meta name="color-scheme" content="only light">
+<!-- Keep the blush/wine palette in dark mode. Browsers that darken pages themselves
+     (Samsung Internet, in-app browsers) leave alone pages that declare a dark theme, so
+     this declares one and the stylesheet's dark theme is the same palette. -->
+<meta name="color-scheme" content="light dark">
 <title>Ashwatha & Ranjith | Reception Invitation</title>
 <meta name="description" content="Join Ashwatha and Ranjith for their wedding reception on 20 January 2027 in Chennai.">
 <!-- Link preview (WhatsApp etc.): og:image must be an absolute URL. -->
@@ -21,6 +23,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:only light;--wine:#5b102f;--berry:#7a2045;--rose:#f1d5df;--blush:#fff5f7;--gold:#d2b078;--ink:#40212e}
+/* The dark theme is the light one (see the color-scheme meta). */
+@media (prefers-color-scheme:dark){:root{color-scheme:only light}body{background:var(--blush);color:var(--ink)}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--blush);color:var(--ink);font-family:"DM Sans",sans-serif}button,a{font:inherit}.serif{font-family:"Cormorant Garamond",serif}
 .hero{min-height:100svh;position:relative;display:grid;place-items:center;text-align:center;overflow:hidden;background-color:var(--wine);--hero-photo:url("assets/AshRan Hands.jpeg")}
 .hero:before{content:"";position:absolute;inset:14px;background:linear-gradient(135deg,#4b0c2770,#721b4060 55%,#3b0a2070),var(--hero-photo) center 25%/cover no-repeat}
@@ -142,7 +146,8 @@ body.sealed{overflow:hidden}
 </main>
 <footer>Wedding invitation of ASHWATHA & RANJITH · 20.01.2027<span class="credit">Crafted by GA Solutions</span></footer>
 <button class="music" id="musicBtn" aria-label="Play music" title="Play music">♫</button>
-<audio id="bgMusic" loop preload="none"><source src="assets/katrinsong.mp3" type="audio/mpeg"></audio>
+<!-- preload="auto": buffer the song while the curtain is up, so it plays as soon as the guest taps. -->
+<audio id="bgMusic" loop preload="auto"><source src="assets/katrinsong.mp3" type="audio/mpeg"></audio>
 <script>
 const target = new Date('2027-01-20T19:00:00+05:30').getTime();
 function tick(){let d=Math.max(0,target-Date.now());let vals=[Math.floor(d/86400000),Math.floor(d%86400000/3600000),Math.floor(d%3600000/60000),Math.floor(d%60000/1000)];document.querySelectorAll('.count strong').forEach((e,i)=>e.textContent=String(vals[i]).padStart(2,'0'))}

@@ -123,6 +123,9 @@ func newMux(st *store, site fs.FS, adminPassword string) http.Handler {
 			http.NotFound(w, r) // no directory listings
 			return
 		}
+		// Embedded files carry no modification time, so without this browsers
+		// fetch the photos and the 4 MB song again on every visit.
+		w.Header().Set("Cache-Control", "public, max-age=86400")
 		assets.ServeHTTP(w, r)
 	})
 
