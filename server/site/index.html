@@ -2,13 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Keep the blush/wine palette: stop phones in dark mode from auto-darkening the page. -->
+<meta name="color-scheme" content="only light">
 <title>Ashwatha & Ranjith | Reception Invitation</title>
 <meta name="description" content="Join Ashwatha and Ranjith for their wedding reception on 20 January 2027 in Chennai.">
 <!-- Link preview (WhatsApp etc.): og:image must be an absolute URL. -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ashwatha & Ranjith · Reception Invitation">
-<meta property="og:description" content="Join us on 20 January 2027, 7 PM onwards · SPP Gardens, Chennai">
-<meta property="og:image" content="https://raw.githubusercontent.com/girish004/AshRan-wedding/master/server/site/assets/og-image.jpg">
+<meta property="og:description" content="Join us on 20 January 2027, 7 PM onwards · SPP Gardens, Chennai. Website crafted with ❤️ by GA Solutions">
+<meta property="og:url" content="https://ashwatharanjithwedding.cloud.run/">
+<meta property="og:image" content="https://ashwatharanjithwedding.cloud.run/assets/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -17,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--wine:#5b102f;--berry:#7a2045;--rose:#f1d5df;--blush:#fff5f7;--gold:#d2b078;--ink:#40212e}
+:root{color-scheme:only light;--wine:#5b102f;--berry:#7a2045;--rose:#f1d5df;--blush:#fff5f7;--gold:#d2b078;--ink:#40212e}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--blush);color:var(--ink);font-family:"DM Sans",sans-serif}button,a{font:inherit}.serif{font-family:"Cormorant Garamond",serif}
 .hero{min-height:100svh;position:relative;display:grid;place-items:center;text-align:center;overflow:hidden;background-color:var(--wine);--hero-photo:url("assets/AshRan Hands.jpeg")}
 .hero:before{content:"";position:absolute;inset:14px;background:linear-gradient(135deg,#4b0c2770,#721b4060 55%,#3b0a2070),var(--hero-photo) center 25%/cover no-repeat}
@@ -39,6 +42,7 @@ main{max-width:850px;margin:auto;padding:0 22px}.section{padding:82px 0;text-ali
 .rsvp-form .choice{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:15px;letter-spacing:0;text-transform:none;color:#fff;cursor:pointer}.rsvp-form .choice input{width:18px;height:18px;margin:0;accent-color:var(--gold)}.rsvp-form small{letter-spacing:0;text-transform:none;opacity:.75}
 .rsvp .form-msg{min-height:22px;margin:0 0 4px;text-align:center;color:#ffd9a3}.rsvp-form .btn{display:block;margin:6px auto 0}.rsvp .rsvp-thanks{font:italic 1.5rem/1.5 "Cormorant Garamond",serif;color:#fff;margin-top:24px}
 footer{text-align:center;padding:38px 20px 55px;color:#876a75;font-size:11px;letter-spacing:.12em}
+footer .credit{display:block;margin-top:12px;letter-spacing:.06em}
 .music{position:fixed;right:17px;bottom:17px;z-index:5;background:var(--wine);color:white;border:1px solid var(--gold);border-radius:50%;width:48px;height:48px;cursor:pointer;box-shadow:0 5px 20px #40132444}
 .hidden{display:none!important}
 body.sealed{overflow:hidden}
@@ -136,7 +140,7 @@ body.sealed{overflow:hidden}
  <p class="rsvp-thanks hidden" id="rsvpThanks"></p>
 </section>
 </main>
-<footer>MADE WITH LOVE · RECEPTION · ASHWATHA & RANJITH · 20.01.2027</footer>
+<footer>Wedding invitation of ASHWATHA & RANJITH · 20.01.2027<span class="credit">Crafted by GA Solutions</span></footer>
 <button class="music" id="musicBtn" aria-label="Play music" title="Play music">♫</button>
 <audio id="bgMusic" loop preload="none"><source src="assets/katrinsong.mp3" type="audio/mpeg"></audio>
 <script>
